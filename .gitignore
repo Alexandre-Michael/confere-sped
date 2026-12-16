@@ -1,0 +1,18 @@
+# Gerados pelo build
+.venv-build/
+build/
+dist/
+*.spec
+ConfereSPED_portatil.zip
+_guardado_entre_builds/
+
+# Dependências baixadas (o build busca na internet)
+vendor/
+
+# Dados locais: NUNCA vão para o Git (chave do WhatsApp, relatórios de clientes, logs)
+configuracoes.json
+saida/
+relatorios/
+
+__pycache__/
+*.pyc

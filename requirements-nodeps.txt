@@ -1,0 +1,4 @@
+# Instalar com: pip install --no-deps -r requirements-nodeps.txt
+# Motivo: esta biblioteca trava pywin32<=311, que não existe para Python 3.13+.
+# Ela só usa funções básicas do pywin32, que funcionam igual na 312.
+java-access-bridge-wrapper==2.0.0
