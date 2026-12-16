@@ -5,7 +5,7 @@
   <img alt="Windows 10/11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white">
   <img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="Java Access Bridge" src="https://img.shields.io/badge/Java-Access%20Bridge-E76F00?logo=openjdk&logoColor=white">
-  <img alt="Simulação 71/71" src="https://img.shields.io/badge/simula%C3%A7%C3%A3o-71%2F71-brightgreen">
+  <img alt="Simulação 79/79" src="https://img.shields.io/badge/simula%C3%A7%C3%A3o-79%2F79-brightgreen">
 </p>
 
 <p align="center">
@@ -83,7 +83,7 @@ atenção.
 - Painel ao vivo (progresso, cliente atual, irregulares, tempo restante) e **mini-painel** sempre
   por cima, que deixa o clique passar para o ReceitanetBX.
 - Conferência por partes (*do cliente nº / até o nº*), com indicação de onde continuar.
-- **F12** para e salva; **Ctrl+Shift+F12** para sem salvar.
+- **F12** para e salva; **Ctrl+Shift+F12** apertado duas vezes para sem salvar (o primeiro aperto só pede confirmação).
 - **Roda numa VM por Área de Trabalho Remota** sem bloquear a tela: o botão
   *Iniciar e desconectar RDP* e o atalho **Ctrl+Shift+F11** fecham o RDP mantendo a sessão ativa.
 
@@ -173,7 +173,7 @@ Builds seguintes preservam relatórios, logs e configurações da versão anteri
 | Atalho / botão | Efeito |
 |---|---|
 | **F12** | Para ao fim do cliente atual, guardando o que já foi conferido |
-| **Ctrl+Shift+F12** | Para e descarta o relatório desta execução |
+| **Ctrl+Shift+F12** (2× em até 5 s) | Para e descarta o relatório desta execução. O 1º aperto só pede confirmação no mini-painel |
 | **Iniciar e desconectar RDP** | Fecha a Área de Trabalho Remota sem bloquear a VM (pede administrador) |
 | **Ctrl+Shift+F11** | Durante a conferência, fecha o RDP de novo entre um cliente e outro |
 
@@ -194,10 +194,10 @@ comparado com um gabarito:
 simular_casos.bat
 ```
 
-São **20 cenários / 71 verificações**, entre eles: em dia, atraso, buracos, nada entregue, sem
+São **22 cenários / 79 verificações**, entre eles: em dia, atraso, buracos, nada entregue, sem
 procuração, data desconhecida, retificadora, resultado de outro CNPJ, inativo, Simples Nacional,
 empresa aberta no meio do ano, CNPJ inválido, Receita instável, Receita fora do ar, empresa só de
-serviço e falha de leitura no login. Também pelo botão **Simulação de casos** da interface.
+serviço, falha de leitura no login e RDP conectando no meio do login. Também pelo botão **Simulação de casos** da interface.
 
 ## WhatsApp: você define a API
 

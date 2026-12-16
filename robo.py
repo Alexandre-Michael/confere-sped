@@ -134,6 +134,16 @@ def _receitanet():
     return _RN
 
 
+def _antes_de_tentar_de_novo(desde):
+    """Pausa antes de repetir um passo que falhou. Se o RDP conectou ou desconectou nesse
+    meio-tempo (a tela muda de tamanho e se redesenha), espera a tela assentar primeiro."""
+    import telas
+    time.sleep(5)
+    if telas.estado_tela() != desde:
+        logging.info("  (o RDP conectou ou desconectou durante este cliente; esperando a tela assentar)")
+    telas.esperar_tela_estavel()
+
+
 def executar(planilha, hoje, de=None, ate=None, parar=None, cancelar=None, entre_clientes=None):
     """Roda a conferência. `parar` e `cancelar` são threading.Event opcionais.
 
@@ -142,6 +152,7 @@ def executar(planilha, hoje, de=None, ate=None, parar=None, cancelar=None, entre
     Retorna o caminho do relatório gerado (None se cancelada).
     """
     from receitanet import Cancelado, ErroLogin, ErroReceitanet
+    import telas
 
     clientes, ignorados, primeiro, total = resumo_planejado(planilha, hoje, de, ate)
     os.makedirs(config.PASTA_RELATORIOS, exist_ok=True)
@@ -177,6 +188,7 @@ def executar(planilha, hoje, de=None, ate=None, parar=None, cancelar=None, entre
                 entre_clientes()
             logging.info("[%d/%d] %s (%s)", i, total, cli.nome, formatar_cnpj(cli.cnpj))
             t0 = datetime.now()
+            tela0 = telas.estado_tela()            # para notar o RDP conectando no meio do cliente
             if hasattr(rn, "zerar_tempos"):
                 rn.zerar_tempos()
             rn.garantir_aberto()           # se o ReceitanetBX foi fechado, abre de novo
@@ -189,7 +201,7 @@ def executar(planilha, hoje, de=None, ate=None, parar=None, cancelar=None, entre
                     # Falha passageira na leitura da tela (comum logo depois de abrir o ReceitanetBX,
                     # "Failed to get current accessible value"): espera e tenta o login mais uma vez.
                     logging.warning("  Falha no login (%s); tentando de novo em 5 s...", e1)
-                    time.sleep(5)
+                    _antes_de_tentar_de_novo(tela0)
                     rn.garantir_aberto()
                     rn.fazer_login(cli.cnpj)
             except Exception as e:
@@ -219,7 +231,7 @@ def executar(planilha, hoje, de=None, ate=None, parar=None, cancelar=None, entre
                     except Exception as e1:
                         # mesma ideia do login: uma falha de leitura da tela não condena a consulta
                         logging.warning("  %s: falha (%s); tentando de novo em 5 s...", consulta["rotulo"], e1)
-                        time.sleep(5)
+                        _antes_de_tentar_de_novo(tela0)
                         linhas, mensagens = rn.consultar(consulta, hoje, cli.cnpj)
                     tentativas = 1
                     for espera in config.ESPERAS_SERVIDOR:

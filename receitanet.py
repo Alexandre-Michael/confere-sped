@@ -441,15 +441,26 @@ class Receitanet:
         self.selecionar_combo(combos[0], "Procurador")
 
         # 3) Quem você representa? CNPJ + número
+        # (Falta de campo aqui é tela ainda se redesenhando, ex.: o RDP acabou de conectar,
+        # e não recusa da Receita: por isso ErroReceitanet, que o robô tenta de novo.)
         combos = self._ordenar_y(self.nos("combo box"))
         if len(combos) < 2:
-            raise ErroLogin("O campo 'Quem você representa?' não apareceu")
+            raise ErroReceitanet("O campo 'Quem você representa?' não apareceu")
         self.selecionar_combo(combos[1], "CNPJ")
-        c2 = self._ordenar_y(self.nos("combo box"))[1].context_info
-        campos = [n for n in self.nos("text")
-                  if n.context_info.x > c2.x and abs(n.context_info.y - c2.y) <= 10]
+        fim = time.time() + 5
+        while True:
+            combos = self._ordenar_y(self.nos("combo box"))
+            campos = []
+            if len(combos) >= 2:
+                c2 = combos[1].context_info
+                campos = [n for n in self.nos("text")
+                          if n.context_info.x > c2.x and abs(n.context_info.y - c2.y) <= 10]
+            if campos or time.time() > fim:
+                break
+            time.sleep(0.5)
+            self.atualizar()
         if not campos:
-            raise ErroLogin("Campo do CNPJ representado não encontrado")
+            raise ErroReceitanet("Campo do CNPJ representado não encontrado")
         self.definir_campo(campos[0], alvo, digitos=cnpj)
 
         # 4) Entrar (ou "Trocar perfil") e aguardar

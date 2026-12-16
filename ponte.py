@@ -101,6 +101,21 @@ def para_frente(hwnd):
             u32.SetForegroundWindow(hwnd)
         finally:
             u32.AttachThreadInput(t_meu, t_frente, False)
+    if u32.GetForegroundWindow() != hwnd:
+        # Com alguém conectado pelo RDP, o Windows recusa trocar a janela da frente a pedido
+        # de um programa (a pessoa "está usando"). Um clique na barra de título conta como
+        # ação do usuário e o Windows aceita. Só clica se a barra estiver visível (nada por cima).
+        try:
+            l, t, r, _b = win32gui.GetWindowRect(hwnd)
+            x, y = (l + r) // 2, t + 15
+            raiz = win32gui.GetAncestor(win32gui.WindowFromPoint((x, y)), win32con.GA_ROOT)
+            if raiz == hwnd:
+                m = Mouse()
+                m.position = (x, y)
+                time.sleep(0.1)
+                m.click(Button.left, 1)
+        except Exception:
+            pass
     time.sleep(0.4)
     return u32.GetForegroundWindow() == hwnd
 
@@ -166,6 +181,15 @@ def ler_clipboard():
 
 
 # ---------------------------------------------------------------------- entrada
+def esperar_teclas_soltas(max_espera=5):
+    """Espera a pessoa soltar Ctrl, Shift, Alt e Windows (ex.: apertando Ctrl+Shift+F11 pelo
+    RDP). Senão elas se misturam às teclas do robô: o Ctrl+T vira Ctrl+Shift+T e não abre nada."""
+    estado = ctypes.windll.user32.GetAsyncKeyState
+    fim = time.time() + max_espera
+    while time.time() < fim and any(estado(vk) & 0x8000 for vk in (0x10, 0x11, 0x12, 0x5B, 0x5C)):
+        time.sleep(0.1)
+
+
 class Entrada:
     def __init__(self):
         self.mouse, self.teclado = Mouse(), Teclado()
@@ -179,6 +203,7 @@ class Entrada:
     def teclas(self, *nomes, vezes=1):
         """Pressiona as teclas juntas (ex.: teclas('ctrl', 'a'))."""
         ks = [_TECLAS.get(n, n) for n in nomes]
+        esperar_teclas_soltas()
         for _ in range(vezes):
             for k in ks:
                 self.teclado.press(k)
@@ -187,5 +212,6 @@ class Entrada:
             time.sleep(0.12)
 
     def digitar(self, texto):
+        esperar_teclas_soltas()
         self.teclado.type(texto)
         time.sleep(0.2)

@@ -598,6 +598,13 @@ class App(tk.Tk):
                           fill="#FF8A8A", font=self.F["mini"])
             c.create_text(16 * z, 171 * z, text="Ctrl+Shift+F11  fechar o RDP sem bloquear a VM", anchor="w",
                           fill=CIANO, font=self.F["mini"])
+            resta = self.JANELA_CONFIRMAR - (time.time() - getattr(self, "_cancelar_armado_em", 0))
+            if 0 < resta <= self.JANELA_CONFIRMAR and not self.cancelar.is_set():
+                c.create_rectangle(1, 140 * z, w - 1, h - 1, fill="#5A1620", outline="#FF8A8A")
+                c.create_text(w / 2, 155 * z, text="Descartar TODA a conferência?", fill="#FFFFFF",
+                              font=self.F["botao"])
+                c.create_text(w / 2, 173 * z, text=f"Aperte Ctrl+Shift+F12 de novo em {int(resta) + 1}s "
+                              "· ignore para continuar", fill="#FFC9C9", font=self.F["mini"])
         c.delete("barra")
         c.create_rectangle(bx0, by0, bx1, by1, fill=PAINEL2, outline="", tags="barra")
         if frac > 0:
@@ -922,7 +929,7 @@ class App(tk.Tk):
         aviso = ("O robô abre o ReceitanetBX sozinho (o aberto pelo atalho normal precisa estar fechado).\n\n"
                  "Durante a conferência, não use o mouse nem o teclado.\n"
                  "F12: parar guardando o que já foi conferido.\n"
-                 "Ctrl+Shift+F12: parar SEM salvar (descarta o relatório).")
+                 "Ctrl+Shift+F12 duas vezes (em até 5 s): parar SEM salvar (descarta o relatório).")
         if desconectar_rdp:
             import telas
             if not telas.em_rdp():
@@ -1264,10 +1271,22 @@ class App(tk.Tk):
         time.sleep(5)                                       # a resolução da tela pode mudar
         logging.info("RDP fechado sem bloquear a tela (%s). A conferência continua.", msg)
 
+    JANELA_CONFIRMAR = 5          # segundos para apertar Ctrl+Shift+F12 de novo
+
     def _cancelar_pelo_atalho(self):
-        """Ctrl+Shift+F12 durante a conferência: sem janela de confirmação (roubaria o teclado do robô)."""
+        """Ctrl+Shift+F12 durante a conferência. Confirmação = apertar DE NOVO em até 5 s
+        (uma janela de "tem certeza?" roubaria o teclado do robô no meio de um cliente)."""
         if not self.trabalhando or self.cancelar.is_set():
             return
+        armado = getattr(self, "_cancelar_armado_em", 0)
+        if time.time() - armado > self.JANELA_CONFIRMAR:
+            self._cancelar_armado_em = time.time()
+            logging.warning("Ctrl+Shift+F12: para DESCARTAR esta conferência, aperte Ctrl+Shift+F12 de novo "
+                            "em até %d s. (Para fechar o RDP o atalho é Ctrl+Shift+F11.)", self.JANELA_CONFIRMAR)
+            for s in range(self.JANELA_CONFIRMAR + 1):          # contagem no mini-painel
+                self.after(s * 1000, self._desenhar_hud)
+            return
+        self._cancelar_armado_em = 0
         self.cancelar.set()
         self.parar.set()
         logging.warning("Ctrl+Shift+F12: parando SEM salvar (o relatório desta conferência será descartado)...")

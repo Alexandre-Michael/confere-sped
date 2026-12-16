@@ -135,6 +135,14 @@ CASOS = [
      {"efd": TODOS_EFD, "contrib": TODOS_CONTRIB, "falha_tela_login": 1},
      ("Regular", ""), ("Regular", ""),
      "Leitura da tela falhou 1 vez no login (Access Bridge): tenta de novo e confere normal"),
+    (21, "CASO 21 ANTES DO RDP", "24242424000120", "Ativo", "LUCRO REAL",
+     {"efd": TODOS_EFD, "contrib": TODOS_CONTRIB, "rdp_no_proximo_login": True},
+     ("Regular", ""), ("Regular", ""),
+     "Cliente normal; logo depois a pessoa conecta o RDP (prepara o caso 22)"),
+    (22, "CASO 22 RDP CONECTOU NO LOGIN", "23232323000106", "Ativo", "LUCRO REAL",
+     {"efd": TODOS_EFD, "contrib": TODOS_CONTRIB},
+     ("Regular", ""), ("Regular", ""),
+     "RDP conectou no meio do login: a tela se redesenha e o campo do CNPJ some um instante; espera e confere normal"),
 ]
 
 EFD, CONTRIB = "SPED Fiscal - EFD ICMS IPI", "SPED Contribuições"

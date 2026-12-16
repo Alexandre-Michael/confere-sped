@@ -113,6 +113,12 @@ class Tela:
         if getattr(self, "_falhas_leitura", 0) > 0:
             self._falhas_leitura -= 1
             raise RuntimeError("Failed to get current accessible value from context")
+        if h == LOGIN and getattr(self, "_rdp_pendente", False) and self.quem.context_info.name == "CNPJ":
+            self._rdp_pendente, self._campo_fora = False, 2   # o RDP conectou: a tela se redesenha
+        if h == LOGIN:
+            fora = getattr(self, "_campo_fora", 0) > 0          # campo ainda fora do lugar
+            self._campo_fora = max(getattr(self, "_campo_fora", 0) - 1, 0)
+            self.campo.context_info.y = 664 if fora else 604
         self.tick()
         return {LOGIN: self.dlg, PRINCIPAL: self.main, MENSAGEM: self.mensagem}[h]
 
@@ -143,6 +149,8 @@ class Tela:
         assert self.perfil.context_info.name == "Procurador", "perfil não foi Procurador"
         assert self.quem.context_info.name == "CNPJ", "representação não foi CNPJ"
         info = self.dados.get(cnpj)
+        if info and info.get("rdp_no_proximo_login"):          # a pessoa conecta o RDP no próximo cliente
+            self._rdp_pendente = True
         if not info or not info.get("procuracao", True):
             self.mensagem = No("dialog", "Receitanet BX", filhos=[
                 No("label", "O titular do certificado não possui procuração eletrônica para este contribuinte."),

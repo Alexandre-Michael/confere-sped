@@ -79,6 +79,30 @@ def em_rdp():
     return WINDOWS and bool(ctypes.windll.user32.GetSystemMetrics(0x1000))   # SM_REMOTESESSION
 
 
+def estado_tela():
+    """(em RDP?, largura, altura) da tela: muda quando o RDP conecta ou desconecta."""
+    if not WINDOWS:
+        return (False, 0, 0)
+    u = ctypes.windll.user32
+    return (em_rdp(), u.GetSystemMetrics(0), u.GetSystemMetrics(1))
+
+
+def esperar_tela_estavel(firme=3, max_espera=20):
+    """Espera a tela ficar `firme` segundos sem mudar (RDP conectando/desconectando).
+    Devolve True se ela mudou durante a espera."""
+    import time
+    inicio = ultimo = estado_tela()
+    desde, fim = time.time(), time.time() + max_espera
+    while time.time() < fim:
+        time.sleep(0.5)
+        agora = estado_tela()
+        if agora != ultimo:
+            ultimo, desde = agora, time.time()
+        elif time.time() - desde >= firme:
+            break
+    return ultimo != inicio
+
+
 def desconectar_rdp_sem_bloquear():
     """Passa a sessão do RDP para o console da VM (tscon): a janela do RDP fecha, mas a
     tela continua desbloqueada e o robô segue. Pede confirmação de administrador (UAC).
